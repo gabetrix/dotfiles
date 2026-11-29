@@ -1,2 +1,15 @@
 # Ignore swap files
 *.swp
+
+# Never commit secrets or machine-specific files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+id_ecdsa*
+known_hosts*
+auth.json
+*.local

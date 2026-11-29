@@ -1,0 +1,60 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # scan the full history, not just the latest commit
+
+      - name: Scan with gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            | tar -xz gitleaks
+          ./gitleaks git --redact --verbose --exit-code 1 .
+
+      - name: Block sensitive files
+        run: |
+          found=$(git ls-files | grep -E -i '(^|/)(id_(rsa|ed25519|ecdsa)[^/]*|known_hosts[^/]*|auth\.json|\.env(\..*)?|.*\.(pem|key|p12))$' || true)
+          if [ -n "$found" ]; then
+            echo "::error::Sensitive files must not be committed:"
+            echo "$found"
+            exit 1
+          fi
+
+      - name: Block personal home paths
+        run: |
+          if git grep -n -E '/(Users|home)/[A-Za-z0-9._-]+/' -- . ':!.git-prompt.sh' ':!.github'; then
+            echo "::error::Use \$HOME instead of a hard-coded home folder"
+            exit 1
+          fi
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ShellCheck
+        run: shellcheck --shell=bash --severity=warning --exclude=SC1090 .bashrc .bash_profile backup.sh
+
+      - name: Validate TOML
+        run: |
+          curl -sSfL https://github.com/tamasfe/taplo/releases/download/0.10.0/taplo-linux-x86_64.gz \
+            | gunzip > taplo && chmod +x taplo
+          ./taplo check .alacritty.toml
+
+      - name: Lint workflows
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint
