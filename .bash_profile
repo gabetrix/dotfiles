@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck source-path=SCRIPTDIR
 
 # Only run on macOS
 if [[ "$OSTYPE" == "darwin"* ]]; then
@@ -6,6 +7,7 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 if [ -r ~/.bashrc ]; then
+  # shellcheck source=.bashrc
   source ~/.bashrc
 fi
 export BASH_SILENCE_DEPRECATION_WARNING=1
