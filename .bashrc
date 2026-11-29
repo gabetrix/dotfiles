@@ -5,7 +5,7 @@
 # Set to superior editing mode
 set -o vi
 bind -x '"\C-l":clear'
-export REPOS="$HOME/repos"
+export REPOS="$HOME/projects/"
 export GITUSER="gabetrix"
 export DOTFILES="$REPOS/dotfiles"
 export SCRIPTS="$HOME/.scripts/"
@@ -27,7 +27,7 @@ alias la='ls -la'
 alias ll='ls -l'
 alias k='kubectl'
 alias v='nvim'
-alias repos='cd $HOME/repos/'
+alias projects='cd $HOME/projects/'
 alias d='podman'
 alias tf='tofu'
 
@@ -43,3 +43,8 @@ PROMPT_COMMAND='__git_ps1 "\[\e[33m\]\u\[\e[0m\]@\[\e[34m\]\$(scutil --get Compu
 
 # Load Angular CLI autocompletion.
 source <(ng completion script)
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+. "$HOME/.cargo/env"
