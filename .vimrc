@@ -14,12 +14,7 @@ hi StatusLine ctermfg=DarkGray ctermbg=White
 set shortmess+=F
 set noruler
 
-" NERDTree configs 
-autocmd VimEnter * NERDTree | wincmd p 
-autocmd BufWritePost,ShellCmdPost,FileChangedShellPost  * if exists("t:NERDTreeBufName") | execute 'NERDTreeRefreshRoot' | endif
-autocmd BufEnter,WinEnter,TabEnter * if !empty(filter(range(1, winnr('$')), 'getbufvar(winbufnr(v:val), "&filetype") ==# "nerdtree"')) | silent! NERDTreeRefreshRoot | endif
-let g:NERDTreeFileLines = 1
-let g:NERDTreeShowHidden = 1
+" Opening a directory cds into it and starts with an empty buffer
 augroup DirAsBuffer
 	autocmd!
 	autocmd VimEnter * if argc() > 0 && isdirectory(argv(0)) | execute 'cd' fnameescape(argv(0)) | enew | endif
@@ -80,7 +75,7 @@ inoremap {;<CR> {<CR>};<ESC>O
 let mapleader = " "
 noremap <C-s> :update<CR>
 inoremap <C-s> <Esc>:update<CR>
-nnoremap <silent> <leader>q :silent! NERDTreeClose \| wa \|qall<CR>
+nnoremap <silent> <leader>q :wa \| qall<CR>
 nnoremap <Tab> >>
 nnoremap <S-Tab> <<
 noremap <leader>l :ls<CR>
@@ -131,23 +126,3 @@ function! SmartCloseBuffer() abort
 	execute 'bd!' cur
 endfunction
 nnoremap <silent> <leader>Q :call SmartCloseBuffer()<CR>
-
-" Toggle focus between NERDTree and last buffer
-function! ToggleNERDTreeFocus() abort
-  if &filetype ==# 'nerdtree'
-    wincmd p
-  else
-    for w in range(1, winnr('$'))
-      if getbufvar(winbufnr(w), '&filetype') ==# 'nerdtree'
-        execute w . 'wincmd w'
-        return
-      endif
-    endfor
-  endif
-endfunction
-nnoremap <silent> <leader><Space> :call ToggleNERDTreeFocus()<CR>
-
-" Plugins
-call plug#begin()
-  Plug 'preservim/nerdtree'
-call plug#end()
